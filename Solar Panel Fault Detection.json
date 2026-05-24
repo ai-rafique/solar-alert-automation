@@ -1,0 +1,466 @@
+{
+  "name": "Solar Panel Fault Detection",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "solar-alert-message",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        -368
+      ],
+      "id": "4d4409f4-e255-4f9b-ab9d-7eb54b132942",
+      "name": "Webhook",
+      "webhookId": "0e248683-b92d-404a-89f0-250761d7234a"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "OK",
+        "options": {}
+      },
+      "id": "4cf74381-cac3-459b-ae74-f30ed150169d",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "efc23ae4-198b-450f-8271-ddb812f633d6",
+                    "leftValue": "={{ $json.body.fault_class }}",
+                    "rightValue": "Physical-Damage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "01021c4a-8994-413b-ae66-e692fcc09c37",
+                    "leftValue": "={{ $json.body.fault_class }}",
+                    "rightValue": "Electrical-damage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "142e8741-606b-40d4-b6e6-826e3b80417d",
+                    "leftValue": "={{ $json.body.fault_class }}",
+                    "rightValue": "Dusty",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "6e49a8b6-6745-497a-b07f-b51538efdf6b",
+                    "leftValue": "={{ $json.body.fault_class }}",
+                    "rightValue": "Bird-drop",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "845cd61b-b8f7-434b-ae7e-5ad83ca3b96b",
+                    "leftValue": "={{ $json.body.fault_class }}",
+                    "rightValue": "Snow-Covered",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b5aceb84-56ee-4768-9775-33a8a206b76d",
+      "name": "Route by Fault Class",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -64,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.body.timestamp }}",
+            "Frame Number": "={{ $json.body.frame_number }}",
+            "Fault Class": "={{ $json.body.fault_class }}",
+            "Confidence (%)": "={{ $json.body.confidence }}",
+            "Alert Message": "={{ $json.body.alert_message }}",
+            "Severity": "={{ ['Physical-Damage', 'Electrical-damage'].includes($('Webhook').item.json.body.fault_class) ? 'CRITICAL' : $('Webhook').item.json.body.fault_class === 'Snow-Covered' ? 'WEATHER' : 'MAINTENANCE' }}",
+            "Logged At": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Frame Number",
+              "displayName": "Frame Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fault Class",
+              "displayName": "Fault Class",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Confidence (%)",
+              "displayName": "Confidence (%)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alert Message",
+              "displayName": "Alert Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Severity",
+              "displayName": "Severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Logged At",
+              "displayName": "Logged At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "72e3d379-bcd4-4553-bedd-19d72f13e881",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        736,
+        -288
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "googleSheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "engineering@yourcompany.com, maintenance@yourcompany.com",
+        "subject": "=\ud83d\udd34 CRITICAL: Physical Damage Detected \u2014 Frame {{ $json.body.frame_number }}",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px;\">\n  <div style=\"background: #c0392b; padding: 16px 20px; border-radius: 6px 6px 0 0;\">\n    <h2 style=\"color: white; margin: 0;\">\ud83d\udd34 Physical Damage Alert</h2>\n  </div>\n  <div style=\"border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px;\">\n    <p style=\"font-size: 15px;\">{{ $json.body.alert_message }}</p>\n    <table style=\"width: 100%; border-collapse: collapse; margin-top: 16px;\">\n      <tr style=\"background: #f8f8f8;\">\n        <td style=\"padding: 8px 12px; font-weight: bold; width: 40%;\">Fault Class</td>\n        <td style=\"padding: 8px 12px;\">{{ $json.body.fault_class }}</td>\n      </tr>\n      <tr>\n        <td style=\"padding: 8px 12px; font-weight: bold;\">Confidence</td>\n        <td style=\"padding: 8px 12px;\">{{ ($json.body.confidence * 100).toFixed(1) }}%</td>\n      </tr>\n      <tr style=\"background: #f8f8f8;\">\n        <td style=\"padding: 8px 12px; font-weight: bold;\">Timestamp</td>\n        <td style=\"padding: 8px 12px;\">{{ $json.body.timestamp }}</td>\n      </tr>\n      <tr>\n        <td style=\"padding: 8px 12px; font-weight: bold;\">Frame</td>\n        <td style=\"padding: 8px 12px;\">#{{ $json.body.frame_number }}</td>\n      </tr>\n    </table>\n    <p style=\"color: #c0392b; font-weight: bold; margin-top: 20px;\">\u26a0\ufe0f Immediate physical inspection required. This fault type may cause structural or electrical safety issues.</p>\n  </div>\n</div>",
+        "options": {}
+      },
+      "id": "3a49324b-6533-4295-9698-e5c67a191c2f",
+      "name": "Email \u2014 Engineering",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        512,
+        -672
+      ],
+      "webhookId": "cf58ebae-5c67-48b0-9171-6a4b00d2abc7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        -208
+      ],
+      "id": "09bdfb33-d128-4b7c-ac16-50d50732d813",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "sendTo": "cleaning-crew@yourcompany.com, facilities@yourcompany.com",
+        "subject": "=\ud83d\udfe1 Maintenance: {{ $json.body.fault_class }} Detected \u2014 Frame {{ $json.body.frame_number }}",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px;\">\n  <div style=\"background: #f39c12; padding: 16px 20px; border-radius: 6px 6px 0 0;\">\n    <h2 style=\"color: white; margin: 0;\">\ud83d\udfe1 Surface Maintenance Required</h2>\n  </div>\n  <div style=\"border: 1px solid #ddd; border-top: none; padding: 20px; border-radius: 0 0 6px 6px;\">\n    <p style=\"font-size: 15px;\">{{ $json.body.alert_message }}</p>\n    <table style=\"width: 100%; border-collapse: collapse; margin-top: 16px;\">\n      <tr style=\"background: #f8f8f8;\">\n        <td style=\"padding: 8px 12px; font-weight: bold; width: 40%;\">Fault Class</td>\n        <td style=\"padding: 8px 12px;\">{{ $json.body.fault_class }}</td>\n      </tr>\n      <tr>\n        <td style=\"padding: 8px 12px; font-weight: bold;\">Confidence</td>\n        <td style=\"padding: 8px 12px;\">{{ ($json.body.confidence * 100).toFixed(1) }}%</td>\n      </tr>\n      <tr style=\"background: #f8f8f8;\">\n        <td style=\"padding: 8px 12px; font-weight: bold;\">Timestamp</td>\n        <td style=\"padding: 8px 12px;\">{{ $json.body.timestamp }}</td>\n      </tr>\n      <tr>\n        <td style=\"padding: 8px 12px; font-weight: bold;\">Frame</td>\n        <td style=\"padding: 8px 12px;\">#{{ $json.body.frame_number }}</td>\n      </tr>\n    </table>\n    <p style=\"color: #e67e22; font-weight: bold; margin-top: 20px;\">\ud83e\uddf9 Schedule a cleaning run at next availability. Surface faults reduce panel efficiency but are not an immediate safety concern.</p>\n  </div>\n</div>",
+        "options": {}
+      },
+      "id": "0bc39a88-befc-4ff8-9838-b1fbba4b3ac8",
+      "name": "Email \u2014 Cleaning Crew",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        48
+      ],
+      "webhookId": "8b29f1cc-29fb-4749-b8a4-f8f73d0e376c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        -448
+      ],
+      "id": "8f1b61c2-a324-4321-a718-f190d0f63e21",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route by Fault Class",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "Route by Fault Class": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Email \u2014 Engineering": {
+      "main": [
+        []
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Email \u2014 Cleaning Crew",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email \u2014 Cleaning Crew": {
+      "main": [
+        []
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Email \u2014 Engineering",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "tags": []
+}
