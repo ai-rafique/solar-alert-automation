@@ -270,7 +270,7 @@
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "YOUR_CREDENTIAL_ID",
-          "name": "googleSheets account"
+          "name": "Google Sheets account"
         }
       }
     },
@@ -289,11 +289,10 @@
         512,
         -672
       ],
-      "webhookId": "cf58ebae-5c67-48b0-9171-6a4b00d2abc7",
       "credentials": {
         "gmailOAuth2": {
           "id": "YOUR_CREDENTIAL_ID",
-          "name": "gmail account"
+          "name": "Gmail account"
         }
       }
     },
@@ -326,11 +325,10 @@
         544,
         48
       ],
-      "webhookId": "8b29f1cc-29fb-4749-b8a4-f8f73d0e376c",
       "credentials": {
         "gmailOAuth2": {
           "id": "YOUR_CREDENTIAL_ID",
-          "name": "gmail account"
+          "name": "Gmail account"
         }
       }
     },
@@ -458,9 +456,11 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
+  "versionId": "fa4059ab-e9a7-42b7-a5be-04da0b76efd9",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": ""
   },
+  "id": "dlJsdp9RoYMI8ydX",
   "tags": []
 }
